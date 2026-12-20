@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f121b" />
+  <title>EVERWILD — Infinite Procedural Roguelike RPG</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23161927'/><text x='16' y='23' font-size='20' text-anchor='middle'>⚔️</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Title & Live Paper-Doll Character Creator Overlay -->
+  <div id="title-overlay"></div>
+
+  <!-- Live In-Game HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top-Left: Hero Vitals, Gold, Companion & Buffs -->
+    <div class="hud-top-left">
+      <div class="vitals-panel">
+        <div class="vitals-header">
+          <strong id="hud-hero-name">Aiden</strong>
+          <span id="hud-gold" class="gold-txt">60g</span>
+        </div>
+        <div class="bar-wrap">
+          <div id="hud-hp-fill" class="bar-fill hp"></div>
+          <span id="hud-hp-text" class="bar-label">135 / 135</span>
+        </div>
+        <div class="bar-wrap">
+          <div id="hud-mp-fill" class="bar-fill mp"></div>
+          <span id="hud-mp-text" class="bar-label">55 / 55</span>
+        </div>
+        <div class="bar-wrap xp-wrap">
+          <div id="hud-xp-fill" class="bar-fill xp"></div>
+          <span id="hud-xp-text" class="bar-label">Lv.1 · 0/75 XP</span>
+        </div>
+      </div>
+
+      <button id="btn-levelup-alert" class="levelup-banner hidden">✨ LEVEL UP! [L]</button>
+      <div id="hud-companion" class="companion-panel hidden"></div>
+      <div id="hud-buffs" class="buff-row"></div>
+    </div>
+
+    <!-- Top-Center: Dramatic Boss Health Bar -->
+    <div id="boss-bar" class="boss-bar hidden"></div>
+
+    <!-- Top-Right: Live Minimap, Biome/Clock/Weather & Tracked Quest -->
+    <div class="hud-top-right">
+      <div class="minimap-panel">
+        <canvas id="minimap-canvas" width="136" height="136"></canvas>
+        <div class="location-meta">
+          <div id="hud-location" class="loc-name">Sunlit Meadow</div>
+          <div id="hud-clock" class="loc-clock">☀️ Day · 8, 9</div>
+        </div>
+      </div>
+      <div id="hud-quest" class="quest-tracker"></div>
+    </div>
+
+    <!-- Bottom-Center: Combat Skills, Quick Consumables & Menu Dock -->
+    <div class="hud-bottom">
+      <div class="hotbar-group">
+        <button id="slot-skill-q" class="action-slot skill"><span class="k">Q</span><span class="lbl">Skill</span><span class="sub">Ready</span></button>
+        <button id="slot-skill-r" class="action-slot rally"><span class="k">R</span><span class="lbl">Flare</span><span class="sub">Ready</span></button>
+        <button id="slot-dash" class="action-slot dash"><span class="k">Shift</span><span class="lbl">Dodge</span><span class="sub">Ready</span></button>
+        <div class="hotbar-divider"></div>
+        <button id="quick-slot-1" class="action-slot cons"><span class="k">1</span></button>
+        <button id="quick-slot-2" class="action-slot cons"><span class="k">2</span></button>
+        <button id="quick-slot-3" class="action-slot cons"><span class="k">3</span></button>
+        <button id="quick-slot-4" class="action-slot cons"><span class="k">4</span></button>
+        <div class="hotbar-divider"></div>
+        <button id="btn-hud-inv" class="dock-btn" title="Pack & Equipment [I]">🎒<span>I</span></button>
+        <button id="btn-hud-quests" class="dock-btn" title="Quests [J]">📜<span>J</span></button>
+        <button id="btn-hud-bonds" class="dock-btn" title="Relationships [B]">❤️<span>B</span></button>
+        <button id="btn-hud-craft" class="dock-btn" title="Campfire Crafting [C]">🔥<span>C</span></button>
+        <button id="btn-hud-map" class="dock-btn" title="World Atlas & Fast Travel [M]">🗺️<span>M</span></button>
+        <button id="btn-hud-mute" class="dock-btn" title="Mute / Unmute Audio">🔊</button>
+        <button id="btn-hud-menu" class="dock-btn" title="Menu & Save [Esc]">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Virtual Controls (auto-shown on touch devices or toggleable in Menu) -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div id="touch-joy-zone" class="touch-joy-zone" aria-label="Move Joystick">
+        <div class="touch-joy-base">
+          <div id="touch-joy-knob" class="touch-joy-knob"></div>
+        </div>
+      </div>
+
+      <div class="touch-action-cluster">
+        <button id="touch-btn-interact" class="touch-btn touch-interact hidden" type="button">
+          <span class="tb-icon">💬</span>
+          <span id="touch-interact-lbl" class="tb-lbl">Act</span>
+        </button>
+        <button id="touch-btn-skill" class="touch-btn touch-skill" type="button">
+          <span class="tb-icon">✨</span>
+          <span id="touch-skill-lbl" class="tb-lbl">Skill</span>
+        </button>
+        <button id="touch-btn-rally" class="touch-btn touch-rally" type="button">
+          <span class="tb-icon">🔥</span>
+          <span id="touch-rally-lbl" class="tb-lbl">Flare</span>
+        </button>
+        <button id="touch-btn-dash" class="touch-btn touch-dash" type="button">
+          <span class="tb-icon">💨</span>
+          <span class="tb-lbl">Dodge</span>
+        </button>
+        <button id="touch-btn-attack" class="touch-btn touch-attack" type="button">
+          <span class="tb-icon">⚔️</span>
+          <span class="tb-lbl">Attack</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container"></div>
+
+  <!-- Interactive RPG Modals Backdrop -->
+  <div id="modal-backdrop" class="hidden">
+    <div id="modal-content" class="modal-window"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
